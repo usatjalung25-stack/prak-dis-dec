@@ -1,1 +1,468 @@
+Last login: Thu Dec  3 11:50:27 on ttys000
+usatjalung@MacBook-Pro-Usat ~ % mkdir -p ~/master/dbms/yugabytedb && cd ~/master/dbms/yugabytedb
+usatjalung@MacBook-Pro-Usat yugabytedb % ARCH=$(uname -m); [ "$ARCH" = "arm64" ] && P=darwin-arm64 || P=darwin-x86_64
+usatjalung@MacBook-Pro-Usat yugabytedb % [ -f yugabyte-2025.2.3.0-b149-$P.tar.gz ] || curl -LO "https://software.yugabyte.com/releases/2025.2.3.0/yugabyte-2025.2.3.0-b149-$P.tar.gz"
+usatjalung@MacBook-Pro-Usat yugabytedb % tar -xf yugabyte-2025.2.3.0-b149-$P.tar.gz
+usatjalung@MacBook-Pro-Usat yugabytedb % mkdir -p ~/software/dbms
+usatjalung@MacBook-Pro-Usat yugabytedb % mv yugabyte-2025.2.3.0 ~/software/dbms/
+usatjalung@MacBook-Pro-Usat yugabytedb % cd ~/software/dbms && ln -s yugabyte-2025.2.3.0 yugabytedb
+usatjalung@MacBook-Pro-Usat dbms % xattr -r -d com.apple.quarantine ~/software/dbms/yugabyte-2025.2.3.0
+usatjalung@MacBook-Pro-Usat dbms % cd ~/software/dbms/yugabytedb/bin && ./post_install.sh | tail -1
+HMAC : (Module_Integrity) : Pass
+SHA1 : (KAT_Digest) : Pass
+SHA2 : (KAT_Digest) : Pass
+SHA3 : (KAT_Digest) : Pass
+TDES : (KAT_Cipher) : Pass
+AES_GCM : (KAT_Cipher) : Pass
+AES_ECB_Decrypt : (KAT_Cipher) : Pass
+RSA : (KAT_Signature) : RNG : (Continuous_RNG_Test) : Pass
+Pass
+ECDSA : (PCT_Signature) : Pass
+ECDSA : (PCT_Signature) : Pass
+DSA : (PCT_Signature) : Pass
+TLS13_KDF_EXTRACT : (KAT_KDF) : Pass
+TLS13_KDF_EXPAND : (KAT_KDF) : Pass
+TLS12_PRF : (KAT_KDF) : Pass
+PBKDF2 : (KAT_KDF) : Pass
+SSHKDF : (KAT_KDF) : Pass
+KBKDF : (KAT_KDF) : Pass
+HKDF : (KAT_KDF) : Pass
+SSKDF : (KAT_KDF) : Pass
+X963KDF : (KAT_KDF) : Pass
+X942KDF : (KAT_KDF) : Pass
+HASH : (DRBG) : Pass
+CTR : (DRBG) : Pass
+HMAC : (DRBG) : Pass
+DH : (KAT_KA) : Pass
+ECDH : (KAT_KA) : Pass
+RSA_Encrypt : (KAT_AsymmetricCipher) : Pass
+RSA_Decrypt : (KAT_AsymmetricCipher) : Pass
+RSA_Decrypt : (KAT_AsymmetricCipher) : Pass
+INSTALL PASSED
+FIPS module: ./../bin/../lib/ossl-modules/fips.dylib
+usatjalung@MacBook-Pro-Usat bin % sudo launchctl limit maxfiles 1048576 1048576
+Password:
+usatjalung@MacBook-Pro-Usat bin % sudo launchctl limit maxproc 5000 5000
+usatjalung@MacBook-Pro-Usat bin % mkdir -p ~/env/zsh/dbms
+usatjalung@MacBook-Pro-Usat bin % cat > ~/env/zsh/dbms/yugabytedb <<'EOF'
+export PATH="$HOME/software/dbms/yugabytedb/bin:$HOME/software/dbms/yugabytedb/postgres/bin:$HOME/software/dbms/yugabytedb/tools:$PATH"
+ulimit -n 1048576 2>/dev/null || ulimit -n 65536
+ulimit -u 2500 2>/dev/null
+EOF
+usatjalung@MacBook-Pro-Usat bin % source ~/env/zsh/dbms/yugabytedb
+usatjalung@MacBook-Pro-Usat bin % sudo ifconfig lo0 alias 127.0.0.2 up
+usatjalung@MacBook-Pro-Usat bin % sudo ifconfig lo0 alias 127.0.0.3 up
+usatjalung@MacBook-Pro-Usat bin % yugabyted --help | head -5
++--------------------------------------------------------------------------------------------------+
+|                                  Yugabyted CLI: YugabyteDB command line                                   |
++--------------------------------------------------------------------------------------------------+
+YugabyteDB command-line interface for creating and configuring YugabyteDB cluster.
+
+usatjalung@MacBook-Pro-Usat bin % ulimit -n; ulimit -u
+1048576
+1392
+usatjalung@MacBook-Pro-Usat bin % lsof -nP -iTCP -sTCP:LISTEN | grep -E ":(5433|7000|7100|9000|9042|15433|12000|13000)"
+usatjalung@MacBook-Pro-Usat bin % yugabyted start --advertise_address=127.0.0.1 --base_dir=${HOME}/var/node1 --cloud_location=aws.us-east-2.us-east-2a
+Starting yugabyted...
+✅ YugabyteDB Started                  
+✅ UI ready         
+/ Verifying data placement constraint on the YugabyteDB Cluster.- Verifying data placement constraint on the YugabyteDB Cluster.\ Verifying data placement constraint on the YugabyteDB Cluster.| Verifying data placement constraint on the YugabyteDB Cluster./ Verifying data placement constraint on the YugabyteDB Cluster.- Verifying data placement constraint on the YugabyteDB Cluster.✅ Data placement constraint successfully verified                 
+
+⚠ WARNINGS:
+- max user processes ulimits value set low. Please set soft and hard limits to 2500.
+- Cluster started in an insecure mode without authentication and encryption enabled. For non-production use only, not to be used without firewalls blocking the internet traffic.
+
+Please review the following docs and rerun the start command:
+- Quick start for macOS: https://docs.yugabyte.com/preview/quick-start/
+
++---------------------------------------------------------------------------------------------------+
+|                                             yugabyted                                             |
++---------------------------------------------------------------------------------------------------+
+| Status         : Running.                                                                         |
+| YSQL Status    : Not Ready                                                                        |
+| YugabyteDB UI  : http://127.0.0.1:15433                                                           |
+| JDBC           : jdbc:postgresql://127.0.0.1:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL           : bin/ysqlsh   -U yugabyte -d yugabyte                                             |
+| YCQL           : bin/ycqlsh   -u cassandra                                                        |
+| Data Dir       : /Users/usatjalung/var/node1/data                                                 |
+| Log Dir        : /Users/usatjalung/var/node1/logs                                                 |
+| Universe UUID  : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++---------------------------------------------------------------------------------------------------+
+🚀 YugabyteDB started successfully! To load a sample dataset, try 'yugabyted demo'.
+🎉 Join us on Slack at https://www.yugabyte.com/slack
+👕 Claim your free t-shirt at https://www.yugabyte.com/community-rewards/
+
+usatjalung@MacBook-Pro-Usat bin % yugabyted start --advertise_address=127.0.0.2 --base_dir=${HOME}/var/node2 --cloud_location=aws.us-east-2.us-east-2b --join 127.0.0.1
+Fetching configs from join IP...
+Starting yugabyted...
+✅ YugabyteDB Started                  
+✅ Node joined a running cluster with UUID 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc
+✅ UI ready         
+✅ Data placement constraint successfully verified                 
+
+⚠ WARNINGS:
+- max user processes ulimits value set low. Please set soft and hard limits to 2500.
+- Cluster started in an insecure mode without authentication and encryption enabled. For non-production use only, not to be used without firewalls blocking the internet traffic.
+
+Please review the following docs and rerun the start command:
+- Quick start for macOS: https://docs.yugabyte.com/preview/quick-start/
+
++--------------------------------------------------------------------------------------------------------+
+|                                               yugabyted                                                |
++--------------------------------------------------------------------------------------------------------+
+| Status              : Running.                                                                         |
+| YSQL Status         : Not Ready                                                                        |
+| Replication Factor  : 1                                                                                |
+| YugabyteDB UI       : http://127.0.0.2:15433                                                           |
+| JDBC                : jdbc:postgresql://127.0.0.2:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL                : bin/ysqlsh -h 127.0.0.2  -U yugabyte -d yugabyte                                 |
+| YCQL                : bin/ycqlsh 127.0.0.2 9042 -u cassandra                                           |
+| Data Dir            : /Users/usatjalung/var/node2/data                                                 |
+| Log Dir             : /Users/usatjalung/var/node2/logs                                                 |
+| Universe UUID       : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++--------------------------------------------------------------------------------------------------------+
+🚀 YugabyteDB started successfully! To load a sample dataset, try 'yugabyted demo'.
+🎉 Join us on Slack at https://www.yugabyte.com/slack
+👕 Claim your free t-shirt at https://www.yugabyte.com/community-rewards/
+
+usatjalung@MacBook-Pro-Usat bin % yugabyted start --advertise_address=127.0.0.3 --base_dir=${HOME}/var/node3 --cloud_location=aws.us-east-2.us-east-2c --join 127.0.0.1
+Fetching configs from join IP...
+Starting yugabyted...
+✅ YugabyteDB Started                  
+✅ Node joined a running cluster with UUID 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc
+✅ UI ready         
+✅ Data placement constraint successfully verified                 
+
+⚠ WARNINGS:
+- max user processes ulimits value set low. Please set soft and hard limits to 2500.
+- Cluster started in an insecure mode without authentication and encryption enabled. For non-production use only, not to be used without firewalls blocking the internet traffic.
+
+Please review the following docs and rerun the start command:
+- Quick start for macOS: https://docs.yugabyte.com/preview/quick-start/
+
++--------------------------------------------------------------------------------------------------------+
+|                                               yugabyted                                                |
++--------------------------------------------------------------------------------------------------------+
+| Status              : Running.                                                                         |
+| YSQL Status         : Not Ready                                                                        |
+| Replication Factor  : 3                                                                                |
+| YugabyteDB UI       : http://127.0.0.3:15433                                                           |
+| JDBC                : jdbc:postgresql://127.0.0.3:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL                : bin/ysqlsh -h 127.0.0.3  -U yugabyte -d yugabyte                                 |
+| YCQL                : bin/ycqlsh 127.0.0.3 9042 -u cassandra                                           |
+| Data Dir            : /Users/usatjalung/var/node3/data                                                 |
+| Log Dir             : /Users/usatjalung/var/node3/logs                                                 |
+| Universe UUID       : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++--------------------------------------------------------------------------------------------------------+
+🚀 YugabyteDB started successfully! To load a sample dataset, try 'yugabyted demo'.
+🎉 Join us on Slack at https://www.yugabyte.com/slack
+👕 Claim your free t-shirt at https://www.yugabyte.com/community-rewards/
+
+usatjalung@MacBook-Pro-Usat bin % yugabyted configure data_placement --base_dir=${HOME}/var/node1 --fault_tolerance=zone
+
++------------------------------------------------------------------------------------------------+
+|                                           yugabyted                                            |
++------------------------------------------------------------------------------------------------+
+| Status                 : Configuration successful.                                             |
+| Fault Tolerance        : Primary Cluster can survive at most any 1 availability zone failure   |
++------------------------------------------------------------------------------------------------+
+
+usatjalung@MacBook-Pro-Usat bin % yugabyted status --base_dir=${HOME}/var/node1
+
++--------------------------------------------------------------------------------------------------------+
+|                                               yugabyted                                                |
++--------------------------------------------------------------------------------------------------------+
+| Status              : Running.                                                                         |
+| YSQL Status         : Ready                                                                            |
+| Replication Factor  : 3                                                                                |
+| YugabyteDB UI       : http://127.0.0.1:15433                                                           |
+| JDBC                : jdbc:postgresql://127.0.0.1:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL                : bin/ysqlsh   -U yugabyte -d yugabyte                                             |
+| YCQL                : bin/ycqlsh   -u cassandra                                                        |
+| Data Dir            : /Users/usatjalung/var/node1/data                                                 |
+| Log Dir             : /Users/usatjalung/var/node1/logs                                                 |
+| Universe UUID       : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++--------------------------------------------------------------------------------------------------------+
+usatjalung@MacBook-Pro-Usat bin % yugabyted status --base_dir=${HOME}/var/node2
+
++--------------------------------------------------------------------------------------------------------+
+|                                               yugabyted                                                |
++--------------------------------------------------------------------------------------------------------+
+| Status              : Running.                                                                         |
+| YSQL Status         : Ready                                                                            |
+| Replication Factor  : 3                                                                                |
+| YugabyteDB UI       : http://127.0.0.2:15433                                                           |
+| JDBC                : jdbc:postgresql://127.0.0.2:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL                : bin/ysqlsh -h 127.0.0.2  -U yugabyte -d yugabyte                                 |
+| YCQL                : bin/ycqlsh 127.0.0.2 9042 -u cassandra                                           |
+| Data Dir            : /Users/usatjalung/var/node2/data                                                 |
+| Log Dir             : /Users/usatjalung/var/node2/logs                                                 |
+| Universe UUID       : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++--------------------------------------------------------------------------------------------------------+
+usatjalung@MacBook-Pro-Usat bin % yugabyted status --base_dir=${HOME}/var/node2
+
++--------------------------------------------------------------------------------------------------------+
+|                                               yugabyted                                                |
++--------------------------------------------------------------------------------------------------------+
+| Status              : Running.                                                                         |
+| YSQL Status         : Ready                                                                            |
+| Replication Factor  : 3                                                                                |
+| YugabyteDB UI       : http://127.0.0.2:15433                                                           |
+| JDBC                : jdbc:postgresql://127.0.0.2:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL                : bin/ysqlsh -h 127.0.0.2  -U yugabyte -d yugabyte                                 |
+| YCQL                : bin/ycqlsh 127.0.0.2 9042 -u cassandra                                           |
+| Data Dir            : /Users/usatjalung/var/node2/data                                                 |
+| Log Dir             : /Users/usatjalung/var/node2/logs                                                 |
+| Universe UUID       : 684959e2-8ed8-4f8c-bb5e-d9ffb0f7b1cc                                             |
++--------------------------------------------------------------------------------------------------------+
+usatjalung@MacBook-Pro-Usat bin % ysqlsh -h 127.0.0.1 -U yugabyte -d yugabyte
+ysqlsh (15.12-YB-2025.2.3.0-b0)
+Type "help" for help.
+
+yugabyte=# \timing on
+Timing is on.
+yugabyte=# CREATE TABLE user_range (id INT, name VARCHAR(50), PRIMARY KEY (id ASC));
+INSERT INTO user_range VALUES (1,'user range 1'),(2,'user range 2'),(3,'user range 3'),(4,'user range 4'),(5,'user range 5'),(6,'user range 6');
+
+CREATE TABLE users (user_id INT, username VARCHAR, PRIMARY KEY (user_id ASC)) SPLIT AT VALUES ((3),(6),(9));
+INSERT INTO users VALUES (1,'user 1'),(2,'user 2'),(3,'user 3'),(4,'user 4'),(5,'user 5'),(6,'user 6');
+
+SELECT * FROM yb_table_properties('user_range'::regclass);
+SELECT * FROM yb_table_properties('users'::regclass);
+
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id=1;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id > 2 AND id < 6;
+
+-- Hash sharding
+CREATE TABLE user_hash (id INT, name VARCHAR, PRIMARY KEY (id HASH));
+INSERT INTO user_hash VALUES (1,'user hash 1'),(2,'user hash 2'),(3,'user hash 3'),(4,'user hash 4'),(5,'user hash 5'),(6,'user hash 6');
+SELECT * FROM user_hash;
+
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash;
+EXCREATE TABLE
+Time: 383.578 ms
+yugabyte=# INSERT INTO user_range VALUES (1,'user range 1'),(2,'user range 2'),(3,'user range 3'),(4,'user range 4'),(5,'user range 5'),(6,'user range 6');
+INSERT 0 6
+Time: 18.421 ms
+yugabyte=# 
+yugabyte=# CREATE TABLE users (user_id INT, username VARCHAR, PRIMARY KEY (user_id ASC)) SPLIT AT VALUES ((3),(6),(9));
+INSERT INTO users VALUES (1,'user 1'),(2,'user 2'),(3,'user 3'),(4,'user 4'),(5,'user 5'),(6,'user 6');
+
+SELECT * FROM yb_table_properties('user_range'::regclass);
+SELECT * FROM yb_table_properties('users'::regclass);
+
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id=1;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id > 2 AND id < 6;
+
+-- Hash sharding
+CREATE TABLE user_hash (id INT, name VARCHAR, PRIMARY KEY (id HASH));
+INSERT INTO user_hash VALUES (1,'user hash 1'),(2,'user hash 2'),(3,'user hash 3'),(4,'user hash 4'),(5,'user hash 5'),(6,'user hash 6');
+SELECT * FROM user_hash;
+
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash WHERE id=1;
+EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash WHERE id>2 AND id<6;CREATE TABLE
+Time: 235.486 ms
+yugabyte=# INSERT INTO users VALUES (1,'user 1'),(2,'user 2'),(3,'user 3'),(4,'user 4'),(5,'user 5'),(6,'user 6');
+INSERT 0 6
+Time: 10.708 ms
+yugabyte=# 
+yugabyte=# SELECT * FROM yb_table_properties('user_range'::regclass);
+ num_tablets | num_hash_key_columns | is_colocated | tablegroup_oid | colocation_id 
+-------------+----------------------+--------------+----------------+---------------
+           1 |                    0 | f            |                |              
+(1 row)
+
+Time: 9.179 ms
+yugabyte=# SELECT * FROM yb_table_properties('users'::regclass);
+ num_tablets | num_hash_key_columns | is_colocated | tablegroup_oid | colocation_id 
+-------------+----------------------+--------------+----------------+---------------
+           4 |                    0 | f            |                |              
+(1 row)
+
+Time: 0.187 ms
+yugabyte=# 
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range;
+                            QUERY PLAN                            
+------------------------------------------------------------------
+ Seq Scan on user_range (actual time=0.640..0.643 rows=6 loops=1)
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 0.589 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 6
+ Planning Time: 4.809 ms
+ Execution Time: 1.059 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 0.589 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 6
+ Catalog Read Requests: 9
+ Catalog Read Execution Time: 4.145 ms
+ Catalog Read Ops: 9
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 4.733 ms
+ Peak Memory Usage: 64 kB
+(19 rows)
+
+Time: 7.791 ms
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id=1;
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Index Scan using user_range_pkey on user_range (actual time=0.829..0.834 rows=1 loops=1)
+   Index Cond: (id = 1)
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 0.742 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 1
+ Planning Time: 0.625 ms
+ Execution Time: 0.933 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 0.742 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 1
+ Catalog Read Requests: 4
+ Catalog Read Execution Time: 2.011 ms
+ Catalog Read Ops: 4
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 2.753 ms
+ Peak Memory Usage: 64 kB
+(20 rows)
+
+Time: 3.861 ms
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_range WHERE id > 2 AND id < 6;
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Index Scan using user_range_pkey on user_range (actual time=0.689..0.692 rows=3 loops=1)
+   Index Cond: ((id > 2) AND (id < 6))
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 0.608 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 3
+ Planning Time: 0.918 ms
+ Execution Time: 0.747 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 0.608 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 3
+ Catalog Read Requests: 7
+ Catalog Read Execution Time: 4.535 ms
+ Catalog Read Ops: 7
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 5.142 ms
+ Peak Memory Usage: 64 kB
+(20 rows)
+
+Time: 6.455 ms
+yugabyte=# 
+yugabyte=# -- Hash sharding
+yugabyte=# CREATE TABLE user_hash (id INT, name VARCHAR, PRIMARY KEY (id HASH));
+CREATE TABLE
+Time: 174.661 ms
+yugabyte=# INSERT INTO user_hash VALUES (1,'user hash 1'),(2,'user hash 2'),(3,'user hash 3'),(4,'user hash 4'),(5,'user hash 5'),(6,'user hash 6');
+INSERT 0 6
+Time: 11.784 ms
+yugabyte=# SELECT * FROM user_hash;
+ id |    name     
+----+-------------
+  5 | user hash 5
+  1 | user hash 1
+  6 | user hash 6
+  4 | user hash 4
+  2 | user hash 2
+  3 | user hash 3
+(6 rows)
+
+Time: 9.126 ms
+yugabyte=# 
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash;
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Seq Scan on user_hash (actual time=0.889..0.895 rows=6 loops=1)
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 0.786 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 6
+ Planning Time: 0.045 ms
+ Execution Time: 0.961 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 0.786 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 6
+ Catalog Read Requests: 0
+ Catalog Read Ops: 0
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 0.786 ms
+ Peak Memory Usage: 64 kB
+(18 rows)
+
+Time: 1.531 ms
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash WHERE id=1;
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Index Scan using user_hash_pkey on user_hash (actual time=0.796..0.799 rows=1 loops=1)
+   Index Cond: (id = 1)
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 0.700 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 1
+ Planning Time: 0.058 ms
+ Execution Time: 0.848 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 0.700 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 1
+ Catalog Read Requests: 0
+ Catalog Read Ops: 0
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 0.700 ms
+ Peak Memory Usage: 64 kB
+(19 rows)
+
+Time: 1.296 ms
+yugabyte=# EXPLAIN (ANALYZE, DIST, COSTS OFF) SELECT * FROM user_hash WHERE id>2 AND id<6;\q
+                            QUERY PLAN                             
+-------------------------------------------------------------------
+ Seq Scan on user_hash (actual time=10.220..10.225 rows=3 loops=1)
+   Storage Filter: ((id > 2) AND (id < 6))
+   Storage Table Read Requests: 1
+   Storage Table Read Execution Time: 10.005 ms
+   Storage Table Read Ops: 1
+   Storage Table Rows Scanned: 6
+ Planning Time: 0.071 ms
+ Execution Time: 10.305 ms
+ Storage Read Requests: 1
+ Storage Read Execution Time: 10.005 ms
+ Storage Read Ops: 1
+ Storage Rows Scanned: 6
+ Catalog Read Requests: 0
+ Catalog Read Ops: 0
+ Catalog Write Requests: 0
+ Storage Write Requests: 0
+ Storage Flush Requests: 0
+ Storage Execution Time: 10.005 ms
+ Peak Memory Usage: 64 kB
+(19 rows)
+
+Time: 11.209 ms
+usatjalung@MacBook-Pro-Usat bin % for n in 3 2 1; do yugabyted stop --base_dir=${HOME}/var/node$n; done
+Stopped yugabyted using config /Users/usatjalung/var/node3/conf/yugabyted.conf.
+Stopped yugabyted using config /Users/usatjalung/var/node2/conf/yugabyted.conf.
+Stopped yugabyted using config /Users/usatjalung/var/node1/conf/yugabyted.conf.
+usatjalung@MacBook-Pro-Usat bin % source ~/env/zsh/dbms/yugabytedb
+usatjalung@MacBook-Pro-Usat bin % sudo ifconfig lo0 alias 127.0.0.2 up
+Password:
+usatjalung@MacBook-Pro-Usat bin % sudo ifconfig lo0 alias 127.0.0.3 up
+usatjalung@MacBook-Pro-Usat bin % 
 
