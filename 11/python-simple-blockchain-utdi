@@ -1,0 +1,139 @@
+modul11-hash-blockchain/
+├── README.md
+├── hash_demo.py
+├── CoreBlockchain.py
+├── UtdiBlockchain.py
+├── blockchain_demo_01.py
+└── .gitignore    
+
+==============================================================================================
+┌──(usat㉿kali)-[~]
+└─$ python3 --version
+Python 3.14.10
+                                                                         
+┌──(usat㉿kali)-[~]
+└─$ mkdir -p ~/modul11 && cd ~/modul11
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ cat > hash_demo.py << 'EOF'
+import hashlib
+
+text = "UTDI"
+hash_object = hashlib.sha256(text.encode('utf-8'))
+hex_dig = hash_object.hexdigest()
+print(f"SHA-256 Hash: {hex_dig}")
+
+text = "Fakultas Teknologi Informasi"
+hash_object = hashlib.sha256(text.encode('utf-8'))
+hex_dig = hash_object.hexdigest()
+print(f"SHA-256 Hash: {hex_dig}")
+EOF
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ cat > CoreBlockchain.py << 'EOF'
+import hashlib
+import time
+
+class CoreBlockchain:
+    def __init__(self, idx, data, previous_hash):
+        self.idx = idx
+        self.timestamp = time.time()
+        self.data = data
+        self.previous_hash = previous_hash
+        self.nonce = 0  # number used only once
+        self.hash = self.count_hash()
+
+    def count_hash(self):
+        # gabungkan semua isi blok lalu di-hash
+        block_contents = (
+            str(self.idx) +
+            str(self.timestamp) +
+            str(self.data) +
+            str(self.previous_hash) +
+            str(self.nonce)
+        )
+        return hashlib.sha256(block_contents.encode()).hexdigest()
+EOF
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ cat > UtdiBlockchain.py << 'EOF'
+import CoreBlockchain
+
+class UtdiBlockchain:
+    def __init__(self):
+        self.chain = []
+        self.init_genesis_block()  # Genesis = blok pertama
+
+    def init_genesis_block(self):
+        first_block = CoreBlockchain.CoreBlockchain(0, "Blok Genesis / Awal", "0")
+        self.chain.append(first_block)
+
+    def add_block(self, new_data):
+        last_block = self.chain[-1]
+        new_block = CoreBlockchain.CoreBlockchain(
+            idx=len(self.chain),
+            data=new_data,
+            previous_hash=last_block.hash  # kunci dengan hash blok sebelumnya
+        )
+        self.chain.append(new_block)
+EOF
+
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ cat > blockchain_demo_01.py << 'EOF'
+import UtdiBlockchain
+
+informatika_blockchain = UtdiBlockchain.UtdiBlockchain()
+
+# Membuat 2 data:
+informatika_blockchain.add_block("Bambang transfer ke Zaky sebesar 5 koin")
+informatika_blockchain.add_block("Zaky transfer ke Didik sebesar 10 koin")
+
+# Cetak isi Blockchain
+for block in informatika_blockchain.chain:
+    print(f"Blok #{block.idx}")
+    print(f"Data: {block.data}")
+    print(f"Hash Sebelumnya: {block.previous_hash}")
+    print(f"Hash Sekarang  : {block.hash}\n" + "-"*40)
+EOF
+
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ echo "===== TUGAS 1: HASH ====="
+python3 hash_demo.py
+echo
+echo "===== TUGAS 2: BLOCKCHAIN ====="
+python3 blockchain_demo_01.py
+===== TUGAS 1: HASH =====
+SHA-256 Hash: e26d7d497c24e33ca2027102df133770c250847dd64280218fb7cb38a5127e64
+SHA-256 Hash: 55763386b23c14645c89874760dd19a42023e7b67b080e4d0d142ac82ef608fa
+
+===== TUGAS 2: BLOCKCHAIN =====
+Blok #0
+Data: Blok Genesis / Awal
+Hash Sebelumnya: 0
+Hash Sekarang  : 29e17092482cdcb4a186e442ceb6b58bf11a90fb2d26f5197b8aa9cd11233336
+----------------------------------------
+Blok #1
+Data: Bambang transfer ke Zaky sebesar 5 koin
+Hash Sebelumnya: 29e17092482cdcb4a186e442ceb6b58bf11a90fb2d26f5197b8aa9cd11233336
+Hash Sekarang  : 36c4de0b0f224bb6ba6ca14f9d5f8404aacef851e5cfc7bf2c5afb74aee3ce21
+----------------------------------------
+Blok #2
+Data: Zaky transfer ke Didik sebesar 10 koin
+Hash Sebelumnya: 36c4de0b0f224bb6ba6ca14f9d5f8404aacef851e5cfc7bf2c5afb74aee3ce21
+Hash Sekarang  : 818fd2f02f13d60d1acd25c04fa1db835471b225c775a31e5ef16f92c4c9a722
+----------------------------------------
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$ ls -l
+total 20
+-rw-rw-r-- 1 usat usat  490 Dec 10 13:17 blockchain_demo_01.py
+-rw-rw-r-- 1 usat usat  650 Dec 10 13:16 CoreBlockchain.py
+-rw-rw-r-- 1 usat usat  307 Dec 10 13:16 hash_demo.py
+drwxrwxr-x 2 usat usat 4096 Dec 10 13:17 __pycache__
+-rw-rw-r-- 1 usat usat  619 Dec 10 13:16 UtdiBlockchain.py
+                                                                         
+┌──(usat㉿kali)-[~/modul11]
+└─$    
+
