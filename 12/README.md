@@ -17,6 +17,7 @@
   Program Studi Informatika – Universitas Teknologi Digital Indonesia
 </p>
 
+
 | | |
 |---|---|
 | **Nama** | Usat Jalung |
