@@ -1,0 +1,49 @@
+┌──(usat㉿kali)-[~]
+└─$ cd ~/Documents/src/03
+                                                                                       
+┌──(usat㉿kali)-[~/Documents/src/03]
+└─$ python3 -m venv venv
+                                                                                       
+┌──(usat㉿kali)-[~/Documents/src/03]
+└─$ source venv/bin/activate
+                                                                                       
+┌──(venv)─(usat㉿kali)-[~/Documents/src/03]
+└─$ pip install bcoding
+Collecting bcoding
+  Using cached bcoding-1.5-py2.py3-none-any.whl.metadata (741 bytes)
+Using cached bcoding-1.5-py2.py3-none-any.whl (4.4 kB)
+Installing collected packages: bcoding
+Successfully installed bcoding-1.5
+                                                                                       
+┌──(venv)─(usat㉿kali)-[~/Documents/src/03]
+└─$ python3 read_torrent.py FreeBSD-15.0-RELEASE-amd64-bootonly.iso.torrent
+=== ANALISIS METADATA TORRENT: FreeBSD-15.0-RELEASE-amd64-bootonly.iso.torrent ===
+[TRACKER URL] : udp://fosstorrents.com:6969/announce
+[NAMA FILE]   : FreeBSD-15.0-RELEASE-amd64-bootonly.iso
+[UKURAN FILE] : 556255232 bytes
+[UKURAN PIECE]: 262144 bytes
+[INFO HASH]   : f9abad3a1b4956e7545d27e010af8faa416d0ae5
+[TOTAL PIECES]: 2122 potongan
+                                                                                       
+┌──(venv)─(usat㉿kali)-[~/Documents/src/03]
+└─$ python3 read_torrent.py                                                
+=== ANALISIS METADATA TORRENT: FreeBSD-15.0-RELEASE-amd64-bootonly.iso.torrent ===
+[TRACKER URL] : udp://fosstorrents.com:6969/announce
+[NAMA FILE]   : FreeBSD-15.0-RELEASE-amd64-bootonly.iso
+[UKURAN FILE] : 556255232 bytes
+[UKURAN PIECE]: 262144 bytes
+[INFO HASH]   : f9abad3a1b4956e7545d27e010af8faa416d0ae5
+[TOTAL PIECES]: 2122 potongan
+                                                                                       
+┌──(venv)─(usat㉿kali)-[~/Documents/src/03]
+└─$ python read_torrent.py salah.torrent
+=== ANALISIS METADATA TORRENT: FreeBSD-15.0-RELEASE-amd64-bootonly.iso.torrent ===
+[TRACKER URL] : udp://fosstorrents.com:6969/announce
+[NAMA FILE]   : FreeBSD-15.0-RELEASE-amd64-bootonly.iso
+[UKURAN FILE] : 556255232 bytes
+[UKURAN PIECE]: 262144 bytes
+[INFO HASH]   : f9abad3a1b4956e7545d27e010af8faa416d0ae5
+[TOTAL PIECES]: 2122 potongan
+                                                                                       
+┌──(venv)─(usat㉿kali)-[~/Documents/src/03]
+└─$ 

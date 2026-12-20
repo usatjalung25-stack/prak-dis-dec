@@ -1,0 +1,37 @@
+┌──(usat㉿kali)-[~]
+└─$ cd ~/Documents/src/01
+                                                                                                                          
+┌──(usat㉿kali)-[~/Documents/src/01]
+└─$ python3 simple_chat.py
+=== Praktikum Modul 12 - Sub 01 ===
+Masukkan PORT LOKAL untuk server Anda (contoh: 5001): 5001
+
+[SERVER] Mendengarkan di port 5001...
+
+--- Konfigurasi Hubungan ke Peer Lain ---
+Masukkan IP TARGET (Peer tujuan, contoh: 192.168.1.10 atau localhost): localhost
+Masukkan PORT TARGET (Port server peer tujuan): 5002
+[CLIENT] Mencoba terhubung ke localhost:5002...
+[CLIENT] Sukses terhubung!
+Silakan ketik pesan dan tekan Enter (Ketik 'keluar' untuk berhenti):
+
+[SERVER] Terhubung dengan peer: ('127.0.0.1', 35288)
+HAI AKU USAT
+
+[Peer]: AKU CELSI
+SALAM KENAL CELSI
+
+[Peer]: SALAM KENAL JUGA USAT
+KALAU BOLEH TAU KAMU YAH YANG JATUH DI PARIT TADI
+
+[Peer]: OLAHHH YAH ITU SAYA MALU BANGET LAGI, MALU DITAMBAH RASA SAKIT AHHAHHH
+KO KAMU BISA JATUH KAMU NGA LIAT ITU PARIT
+
+[Peer]: TERLALU FOKUS  KE HP 
+WOLAHHH
+  
+[Peer]: TERIMA KASIH YAH UDAH NOLONGIN AKU TADI
+EHEHH YAH SAMA-SAMA LAIN KALI HATI-HATI YAH
+     
+[Peer]: OKEE USAT
+

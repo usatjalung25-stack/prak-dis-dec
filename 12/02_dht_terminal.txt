@@ -1,0 +1,33 @@
+┌──(usat㉿kali)-[~]
+└─$ cd ~/Documents/src/02
+                                                                                       
+┌──(usat㉿kali)-[~/Documents/src/02]
+└─$ python3 dht.py
+=== Praktikum Modul 12 - Teknologi P2P - Simulasi Distributed Hash Table (DHT) ===
+Node 'Node A' berhasil dibuat dengan ID: 129
+Node 'Node B' berhasil dibuat dengan ID: 217
+Node 'Node C' berhasil dibuat dengan ID: 92
+
+Urutan Node dalam Lingkaran DHT (Ring):
+ -> Node ID: 92 (Node C)
+ -> Node ID: 129 (Node A)
+ -> Node ID: 217 (Node B)
+[SIMPAN] File 'tugas_jaringan.pdf' (Key ID: 115) disimpan di Node 'Node A' (Node ID: 129)
+[SIMPAN] File 'foto_makrab.jpg' (Key ID: 124) disimpan di Node 'Node A' (Node ID: 129)
+[SIMPAN] File 'source_code.py' (Key ID: 159) disimpan di Node 'Node B' (Node ID: 217)
+
+[PENCARIAN] Mencari file 'tugas_jaringan.pdf' dengan Key ID: 115...
+[ROUTING] Request diarahkan ke Node terdekat: 'Node A' (Node ID: 129)
+[SUKSES] Data ditemukan! Isi konten: 'Konten: Laporan Praktikum Modul 1'
+
+[PENCARIAN] Mencari file 'source_code.py' dengan Key ID: 159...
+[ROUTING] Request diarahkan ke Node terdekat: 'Node B' (Node ID: 217)
+[SUKSES] Data ditemukan! Isi konten: 'Konten: print('Hello P2P')'
+
+[PENCARIAN] Mencari file 'praktikum.py' dengan Key ID: 68...
+[ROUTING] Request diarahkan ke Node terdekat: 'Node C' (Node ID: 92)
+[GAGAL] Data tidak ditemukan di jaringan.
+                                                                                       
+┌──(usat㉿kali)-[~/Documents/src/02]
+└─$ 
+

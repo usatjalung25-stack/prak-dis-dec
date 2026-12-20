@@ -1,0 +1,143 @@
+┌──(usat㉿kali)-[~]
+└─$ set -e
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ BASE=~/Documents/src
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ mkdir -p $BASE/01 $BASE/02 $BASE/03
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ cat > $BASE/01/simple_chat.py << 'EOF'
+heredoc> >....                                                                          
+
+    print(f"[CLIENT] Mencoba terhubung ke {ip_tujuan}:{port_tujuan}...", file=sys.stderr)
+    try:
+        client_socket.connect((ip_tujuan, port_tujuan))
+        print("[CLIENT] Sukses terhubung!", file=sys.stderr)
+
+        print("Silakan ketik pesan dan tekan Enter (Ketik 'keluar' untuk berhenti):")
+        # c. Mengirim pesan
+        while True:
+            pesan = input()
+            if pesan.lower() == 'keluar':
+                break
+            client_socket.sendall(pesan.encode('utf-8'))
+
+    except Exception as e:
+        print(f"[CLIENT] Gagal terhubung atau mengirim pesan: {e}", file=sys.stderr)
+    finally:
+        client_socket.close()
+
+
+if __name__ == "__main__":
+    print("=== Praktikum Modul 12 - Sub 01 ===")
+
+    port_lokal = int(input("Masukkan PORT LOKAL untuk server Anda (contoh: 5001): "))
+
+    thread_server = threading.Thread(target=terima_pesan, args=(port_lokal,))
+    thread_server.daemon = True
+    thread_server.start()
+
+    import time
+    time.sleep(1)
+
+    print("\n--- Konfigurasi Hubungan ke Peer Lain ---")
+    ip_target = input("Masukkan IP TARGET (Peer tujuan, contoh: 192.168.1.10 atau localhost): ")
+    port_target = int(input("Masukkan PORT TARGET (Port server peer tujuan): "))
+
+    kirim_pesan(ip_target, port_target)
+
+    print("\nProgram Selesai.")
+EOF
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ cat > $BASE/02/dht.py << 'EOF'
+heredoc> >....                                                                          
+
+    def cari_data(self, nama_file):
+        key_data = hitung_hash_8bit(nama_file)
+        node_target = self.cari_node_terdekat(key_data)
+
+        print(f"\n[PENCARIAN] Mencari file '{nama_file}' dengan Key ID: {key_data}...")
+        print(f"[ROUTING] Request diarahkan ke Node terdekat: '{node_target.nama}' "
+              f"(Node ID: {node_target.id})")
+
+        if key_data in node_target.penyimpanan_lokal:
+            nama, konten = node_target.penyimpanan_lokal[key_data]
+            print(f"[SUKSES] Data ditemukan! Isi konten: '{konten}'")
+        else:
+            print("[GAGAL] Data tidak ditemukan di jaringan.")
+
+
+if __name__ == "__main__":
+    print("=== Praktikum Modul 12 - Teknologi P2P - Simulasi Distributed Hash Table (DHT) ===")
+
+    dht = LingkaranDHT()
+
+    node_a = NodeP2P("Node A")
+    node_b = NodeP2P("Node B")
+    node_c = NodeP2P("Node C")
+
+    dht.tambah_node(node_a)
+    dht.tambah_node(node_b)
+    dht.tambah_node(node_c)
+
+    print("\nUrutan Node dalam Lingkaran DHT (Ring):")
+    for n in dht.daftar_node:
+        print(f" -> Node ID: {n.id} ({n.nama})")
+
+    dht.simpan_data("tugas_jaringan.pdf", "Konten: Laporan Praktikum Modul 1")
+    dht.simpan_data("foto_makrab.jpg", "Konten: Data biner gambar makrab angkatan")
+    dht.simpan_data("source_code.py", "Konten: print('Hello P2P')")
+
+    dht.cari_data("tugas_jaringan.pdf")
+    dht.cari_data("source_code.py")
+    dht.cari_data("praktikum.py")
+EOF
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ cat > $BASE/03/read_torrent.py << 'EOF'
+heredoc> import sys
+import bcoding
+import hashlib
+
+
+def baca_metadata_torrent(path_file_torrent):
+    print(f"=== ANALISIS METADATA TORRENT: {path_file_torrent} ===")
+
+    try:
+        with open(path_file_torrent, 'rb') as f:
+            data_torrent = bcoding.bdecode(f)
+
+        print(f"[TRACKER URL] : {data_torrent.get('announce')}")
+
+        info = data_torrent.get('info')
+        if info:
+            print(f"[NAMA FILE]   : {info.get('name')}")
+            print(f"[UKURAN FILE] : {info.get('length')} bytes")
+            print(f"[UKURAN PIECE]: {info.get('piece length')} bytes")
+
+            info_bencoded = bcoding.bencode(info)
+            info_hash = hashlib.sha1(info_bencoded).hexdigest()
+            print(f"[INFO HASH]   : {info_hash}")
+
+            jumlah_pieces = len(info.get('pieces')) // 20
+            print(f"[TOTAL PIECES]: {jumlah_pieces} potongan")
+
+    except FileNotFoundError:
+        print("Gagal: File .torrent tidak ditemukan. Pastikan path benar.")
+    except Exception as e:
+        print(f"Error saat membaca torrent: {e}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Cara pakai: python read_torrent.py namafile.torrent")
+        sys.exit(1)
+
+    baca_metadata_torrent(sys.argv[1])
+EOF
+                                                                                        
+┌──(usat㉿kali)-[~]
+└─$ 
